@@ -18,7 +18,6 @@ description: >
   social worker job denmark, occupation search denmark, esco occupation, job deadline,
   ansøgningsfrist, søg efter job, full time job denmark, part time job denmark.
 context: fork
-enabled: false  # Danish demo portal - ships opt-in; /setup enables it when your market is Denmark, or set true here yourself
 allowed-tools: Bash(bun run .agents/skills/jobnet-search/cli/src/cli.ts *)
 ---
 
@@ -59,7 +58,6 @@ Key flags:
 - `--job-type <type>` — `Ordinaert`, `Efterloenner`, `Foertidspension`
 - `--occupation-area <id>` — occupation area identifier, e.g. `10000`
 - `--occupation-group <id>` — occupation group identifier, e.g. `10060`
-- `--occupation <uuid>` — one ESCO occupation: the `conceptUriDa` printed by `occupations`, or its trailing UUID
 - `--order <type>` — `PublicationDate` (default), `BestMatch`, `ApplicationDate`
 - `--page / --per-page / --limit`
 - `--format json|table|plain`
@@ -70,7 +68,7 @@ Key flags:
 bun run .agents/skills/jobnet-search/cli/src/cli.ts detail <jobAdId> [--format json|plain]
 ```
 
-`jobAdId` is the UUID from `search` results (the `jobAdId` field, also emitted as `id`, the portal-contract name every search CLI shares). Returns the complete job
+`jobAdId` is the UUID from `search` results (the `jobAdId` field). Returns the complete job
 description, contact persons, application deadline, employer details, and direct application URL.
 
 ### Search occupation types
@@ -80,8 +78,7 @@ bun run .agents/skills/jobnet-search/cli/src/cli.ts occupations --search-string 
 ```
 
 Use this to discover ESCO occupation identifiers before passing them to `search` with
-`--occupation`. The numeric `--occupation-area` / `--occupation-group` codes are a different
-taxonomy: an occupation UUID passed there matches no ads.
+`--occupation-area` or `--occupation-group`.
 
 ### Typeahead suggestions
 
@@ -102,7 +99,6 @@ term or ESCO identifier before running a `search`:
 ```bash
 bun run .agents/skills/jobnet-search/cli/src/cli.ts suggestions --query "syge"
 bun run .agents/skills/jobnet-search/cli/src/cli.ts occupations --search-string "sygeplejerske"
-bun run .agents/skills/jobnet-search/cli/src/cli.ts search --occupation http://data.star.dk/esco/occupation/56f5d45c-ce48-43ac-9720-34831a1c8302
 ```
 
 **Natural workflow: `search` → `detail`.**
@@ -205,5 +201,5 @@ All errors are written to **stderr** as `{ "error": "...", "code": "..." }` and 
 - Pagination is 1-indexed (`--page 1` is the first page).
 - `search` results omit the HTML job description — use `detail` to get it.
 - `detail --format plain` strips HTML tags for readable text output.
-- Job ad detail pages on jobnet.dk: `https://jobnet.dk/find-job/{jobAdId}` (non-external ads; external ads use employer `jobAdUrl`).
+- Job ad detail pages on jobnet.dk: `https://jobnet.dk/job/{jobAdId}`
 - `suggestions` is tuned for Danish job titles — English terms may return empty results.
